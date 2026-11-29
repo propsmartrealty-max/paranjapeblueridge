@@ -31,6 +31,7 @@ export default defineConfig({
         if (item.url !== 'https://paranjapeblueridge.com/' && item.url.endsWith('/')) {
           item.url = item.url.replace(/\/+$/, '');
         }
+        item.lastmod = new Date().toISOString();
         return item;
       },
     }),

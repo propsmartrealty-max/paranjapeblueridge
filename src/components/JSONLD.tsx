@@ -453,6 +453,17 @@ export default function JSONLD({ pathname = '/', projectData: projectDataProp, p
     const matchSegment = segment.replace(/^mr-/, '');
     accumulatedPath += `/${segment}`;
 
+    // Map cluster parent segment (/blue-ridge) to its canonical clusters page (never emit 404 /blue-ridge)
+    if (accumulatedPath === '/blue-ridge') {
+      if (pathname !== '/blue-ridge/ongoing-projects') {
+        breadcrumbItems.push({
+          name: t("Blue Ridge Clusters", "ब्लू रिज क्लस्टर्स"),
+          url: `${SITE_URL}/blue-ridge/ongoing-projects`
+        });
+      }
+      return;
+    }
+
     // 1. Check if it's a project
     const proj = projects.find(p => p.slug === matchSegment || p.slug === segment);
     if (proj) {

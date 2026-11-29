@@ -3,11 +3,9 @@ import path from 'path';
 import dotenv from 'dotenv';
 dotenv.config({ path: '.env.local' });
 import { google } from 'googleapis';
-import { generatePseoUrls } from '../src/data/seo-matrix';
-import { projects, articles } from '../src/data/master-data';
-import { getAllPosts } from '../src/utils/mdxUtils';
+import { getCanonicalIndexableUrls, CANONICAL_SITE_URL } from '../src/utils/canonical-urls';
 
-const SITE_URL = 'https://paranjapeblueridge.com';
+const SITE_URL = CANONICAL_SITE_URL;
 const CACHE_FILE = path.join(process.cwd(), '.google-index-cache.json');
 const MAX_URLS_PER_RUN = 190;
 const REFRESH_DAYS = 30; // Resubmit after 30 days
@@ -78,20 +76,8 @@ async function runGoogleIndexing() {
     }
   }
 
-  console.log("🗺️ Fetching dynamic URLs from master data...");
-  const allUrls: string[] = [`${SITE_URL}/`, `${SITE_URL}/mr`, `${SITE_URL}/hinjewadi-micro-market`];
-
-  projects.forEach(p => {
-    allUrls.push(`${SITE_URL}/${p.slug}`);
-    allUrls.push(`${SITE_URL}/mr-${p.slug}`);
-    p.configurations?.forEach(c => {
-      allUrls.push(`${SITE_URL}/${p.slug}/${c.slug}`);
-    });
-  });
-
-  articles.forEach(a => allUrls.push(`${SITE_URL}/insights/${a.slug}`));
-  getAllPosts().forEach(p => allUrls.push(`${SITE_URL}/insights/${p.slug}`));
-  generatePseoUrls().forEach(p => allUrls.push(`${SITE_URL}/${p.slug}`));
+  console.log("🗺️ Fetching canonical indexable URLs from shared URL registry...");
+  const allUrls = getCanonicalIndexableUrls(SITE_URL);
 
   // Filter URLs based on cache
   const now = new Date();

@@ -43,4 +43,23 @@ describe('JSONLD component', () => {
     expect(apartments.length).toBeGreaterThan(0);
     expect(mrProjJson['@graph'].some((item: any) => JSON.stringify(item).includes('www.paranjapeblueridge.com'))).toBe(false);
   });
+
+  it('maps /blue-ridge breadcrumb segment to /blue-ridge/ongoing-projects instead of 404 /blue-ridge', () => {
+    const { container: prom } = render(React.createElement(JSONLD, { pathname: '/blue-ridge/promenade' }));
+    const promJson = JSON.parse(prom.querySelector('script[type="application/ld+json"]')?.textContent || '{}');
+    const promBc = promJson['@graph'].find((item: any) => item['@type'] === 'BreadcrumbList');
+    const urls = promBc.itemListElement.map((el: any) => el.item);
+    expect(urls).toContain('https://paranjapeblueridge.com/blue-ridge/ongoing-projects');
+    expect(urls).toContain('https://paranjapeblueridge.com/blue-ridge/promenade');
+    expect(urls).not.toContain('https://paranjapeblueridge.com/blue-ridge');
+
+    const { container: ongoing } = render(React.createElement(JSONLD, { pathname: '/blue-ridge/ongoing-projects' }));
+    const ongoingJson = JSON.parse(ongoing.querySelector('script[type="application/ld+json"]')?.textContent || '{}');
+    const ongoingBc = ongoingJson['@graph'].find((item: any) => item['@type'] === 'BreadcrumbList');
+    const ongoingUrls = ongoingBc.itemListElement.map((el: any) => el.item);
+    expect(ongoingUrls).toEqual([
+      'https://paranjapeblueridge.com/',
+      'https://paranjapeblueridge.com/blue-ridge/ongoing-projects',
+    ]);
+  });
 });

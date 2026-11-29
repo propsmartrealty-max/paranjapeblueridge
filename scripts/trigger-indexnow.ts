@@ -1,36 +1,13 @@
-import { generatePseoUrls } from '../src/data/seo-matrix';
-import { projects, articles } from '../src/data/master-data';
+import { getCanonicalIndexableUrls, CANONICAL_SITE_URL } from '../src/utils/canonical-urls';
 
-const SITE_URL = 'https://paranjapeblueridge.com';
+const SITE_URL = CANONICAL_SITE_URL;
 const INDEXNOW_KEY = '37ed22dc3eab4b13b1cd3f21975e533c';
 
 async function triggerIndexNow() {
   console.log('⚡ Starting IndexNow API Sweep for Bing & Yahoo...');
 
-  // 1. Collect all URLs
-  const urls: string[] = [
-    `${SITE_URL}/`,
-    `${SITE_URL}/hinjewadi-micro-market`
-  ];
-
-  // Projects & Configurations
-  projects.forEach(p => {
-    urls.push(`${SITE_URL}/${p.slug}`);
-    p.configurations?.forEach(c => {
-      urls.push(`${SITE_URL}/${p.slug}/${c.slug}`);
-    });
-  });
-
-  // Insights
-  articles.forEach(a => {
-    urls.push(`${SITE_URL}/insights/${a.slug}`);
-  });
-
-  // PSEO 911 Matrix
-  const pseoData = generatePseoUrls();
-  pseoData.forEach(p => {
-    urls.push(`${SITE_URL}/${p.slug}`);
-  });
+  // 1. Collect all canonical indexable URLs
+  const urls = getCanonicalIndexableUrls(SITE_URL);
 
   console.log(`📡 Collected ${urls.length} total URLs for IndexNow submission.`);
 
