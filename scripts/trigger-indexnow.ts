@@ -9,7 +9,7 @@ async function triggerIndexNow() {
 
   // 1. Collect all URLs
   const urls: string[] = [
-    SITE_URL,
+    `${SITE_URL}/`,
     `${SITE_URL}/hinjewadi-micro-market`
   ];
 
@@ -76,7 +76,7 @@ async function triggerIndexNow() {
 
   // Baidu Ping (Sitemap submission)
   try {
-    const baiduRes = await fetch('http://ping.baidu.com/ping/RPC2?sitemap=https://paranjapeblueridge.com/sitemap.xml', { method: 'GET' });
+    const baiduRes = await fetch('http://ping.baidu.com/ping/RPC2?sitemap=https://paranjapeblueridge.com/sitemap-index.xml', { method: 'GET' });
     if (!baiduRes.ok) console.warn(`⚠️ Baidu Ping returned status: ${baiduRes.status}`);
   } catch (e) {
     // Ignore silent warnings for Baidu network constraints

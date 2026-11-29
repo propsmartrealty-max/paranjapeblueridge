@@ -57,7 +57,6 @@ async function scanEntireWebsite() {
     '/nri-investment',
     '/construction-updates',
     '/hinjewadi-micro-market',
-    '/mr-hinjewadi-micro-market',
     '/html-sitemap',
     '/directory',
     '/sovereign-vault',
@@ -77,7 +76,7 @@ async function scanEntireWebsite() {
     '/api/gsc-inspect',
     '/api/lead',
     '/api/web-vitals',
-    '/api/og'
+    '/api/llm-context.json'
   ];
 
   const projectRoutes: string[] = [];

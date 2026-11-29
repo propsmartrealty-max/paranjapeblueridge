@@ -102,16 +102,30 @@ const edgeSeoWorker = {
       });
     }
 
-    // ── 2. Apex Domain Canonicalization ──
-    if (url.hostname !== PRIMARY_DOMAIN && !url.hostname.includes('localhost')) {
-      const canonicalTarget = new URL(url.pathname + url.search, CANONICAL_ORIGIN);
-      return Response.redirect(canonicalTarget.toString(), 301);
+    // ── 2. Single-hop Canonical Host & Path Normalization ──
+    const isLocal = url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname.endsWith('.local');
+    const needsHostRedirect = !isLocal && (url.hostname !== PRIMARY_DOMAIN || url.protocol !== 'https:');
+    const isVerificationHtml = url.pathname === '/googlec0a91ab4448e0a23.html';
+
+    let cleanPathname = url.pathname.replace(/\/+/g, '/');
+    if (!isVerificationHtml && !cleanPathname.startsWith('/_astro/') && !cleanPathname.startsWith('/assets/') && !cleanPathname.startsWith('/api/')) {
+      cleanPathname = cleanPathname.toLowerCase();
+      if (cleanPathname === '/index.html') {
+        cleanPathname = '/';
+      } else if (cleanPathname.endsWith('.html')) {
+        cleanPathname = cleanPathname.slice(0, -5) || '/';
+      }
+      if (cleanPathname !== '/' && cleanPathname.endsWith('/')) {
+        cleanPathname = cleanPathname.replace(/\/+$/, '') || '/';
+      }
     }
 
     // ── 3. Smart 301 Edge Alias Redirects ──
-    const cleanPathname = url.pathname.replace(/\/+$/, '');
     if (EDGE_REDIRECTS[cleanPathname]) {
-      const redirectTarget = new URL(EDGE_REDIRECTS[cleanPathname] + url.search, CANONICAL_ORIGIN);
+      const target = EDGE_REDIRECTS[cleanPathname];
+      const redirectTarget = target.includes('#')
+        ? new URL(target, CANONICAL_ORIGIN)
+        : new URL(target + url.search, CANONICAL_ORIGIN);
       return Response.redirect(redirectTarget.toString(), 301);
     }
 
@@ -167,8 +181,8 @@ const edgeSeoWorker = {
       return Response.redirect(new URL('/', CANONICAL_ORIGIN).toString(), 301);
     }
 
-    // ── 4. Trailing Slash Normalization ──
-    if (url.pathname !== '/' && url.pathname.endsWith('/')) {
+    // ── 4. Single-Hop Host, Case, .html & Trailing Slash Normalization ──
+    if (needsHostRedirect || cleanPathname !== url.pathname) {
       const redirectUrl = new URL(cleanPathname + url.search, CANONICAL_ORIGIN);
       return Response.redirect(redirectUrl.toString(), 301);
     }
@@ -254,11 +268,22 @@ const edgeSeoWorker = {
 
     // ── 8. Edge Telemetry, Security & Tiered Caching Headers ──
     const canonicalTarget = new URL(cleanPathname || '/', CANONICAL_ORIGIN).toString();
+    const isNoIndex =
+      transformedResponse.status === 404 ||
+      cleanPathname === '/404' ||
+      cleanPathname.startsWith('/thank-you') ||
+      cleanPathname.startsWith('/sovereign-vault') ||
+      /^\/directory\/\d+$/.test(cleanPathname);
     const responseHeaders = new Headers(transformedResponse.headers);
     responseHeaders.set('X-Edge-Canonical', canonicalTarget);
     responseHeaders.set('X-Edge-Crawler-State', isSearchBot ? 'Priority-Indexed' : 'Standard');
     responseHeaders.set('X-Edge-Location', 'Cloudflare Sovereign Global Edge PoP');
-    responseHeaders.set('X-Robots-Tag', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+    responseHeaders.set(
+      'X-Robots-Tag',
+      isNoIndex
+        ? (transformedResponse.status === 404 ? 'noindex, nofollow' : 'noindex, follow')
+        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+    );
     responseHeaders.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
     responseHeaders.set('X-Content-Type-Options', 'nosniff');
     responseHeaders.set('X-Frame-Options', 'SAMEORIGIN');
@@ -274,11 +299,15 @@ const edgeSeoWorker = {
       responseHeaders.set('X-Crawler-Hints', 'IndexNow-RealTime-Emit');
     }
     
-    if (url.pathname === '/' || url.pathname === '/mr') {
-      responseHeaders.set('Link', '</assets/images/pscl-blue-ridge-aerial-drone.webp>; rel=preload; as=image; fetchpriority=high, <https://fonts.googleapis.com>; rel=preconnect');
-    } else {
-      responseHeaders.set('Link', '<https://fonts.googleapis.com>; rel=preconnect');
+    const linkParts: string[] = [];
+    if (transformedResponse.status === 200 && !isNoIndex) {
+      linkParts.push(`<${canonicalTarget}>; rel="canonical"`);
     }
+    if (cleanPathname === '/' || cleanPathname === '/mr') {
+      linkParts.push('</assets/images/pscl-blue-ridge-aerial-drone.webp>; rel=preload; as=image; fetchpriority=high');
+    }
+    linkParts.push('<https://fonts.googleapis.com>; rel=preconnect', '<https://fonts.gstatic.com>; rel=preconnect; crossorigin');
+    responseHeaders.set('Link', linkParts.join(', '));
 
     return new Response(transformedResponse.body, {
       status: transformedResponse.status,

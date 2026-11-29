@@ -30,7 +30,7 @@ const manifest = {
   ],
   inventorySummary: [
     { name: "Promenade Residences", tagline: "3 & 4 BHK River-Facing Residences", price: "₹1.65 Cr*", rera: "P52100055581", url: "https://paranjapeblueridge.com/paranjape-blue-ridge-promenade-hinjewadi-pune" },
-    { name: "The Altius", tagline: "4 & 5 BHK Ultra-Luxury Riverside Residences", price: "₹1.80 Cr*", rera: "P52100078116", url: "https://paranjapeblueridge.com/paranjape-blue-ridge-altius-hinjewadi-pune" },
+    { name: "The Altius", tagline: "4 & 5 BHK Ultra-Luxury Riverside Residences", price: "₹1.80 Cr*", rera: "P52100078116", url: "https://paranjapeblueridge.com/paranjape-blue-ridge-the-altius-hinjewadi-pune" },
     { name: "Ridges 41", tagline: "2, 3 & 4 BHK Smart High-Rise Homes", price: "₹97.60 L*", rera: "P52100000054", url: "https://paranjapeblueridge.com/paranjape-blue-ridge-41-hinjewadi-pune" }
   ]
 };

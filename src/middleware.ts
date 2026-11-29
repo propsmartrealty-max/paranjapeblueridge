@@ -120,8 +120,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
     response.headers.set('Cache-Tag', 'blueridge-static,blueridge-core');
   }
 
-  // Google Discover and Rich Media
-  response.headers.set('X-Robots-Tag', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+  // Google Discover and Rich Media (avoid marking API/noindex routes as indexable)
+  if (
+    pathname.startsWith('/api/') ||
+    pathname.startsWith('/thank-you') ||
+    pathname.startsWith('/sovereign-vault') ||
+    /^\/directory\/\d+$/.test(pathname)
+  ) {
+    response.headers.set('X-Robots-Tag', 'noindex, follow');
+  } else {
+    response.headers.set('X-Robots-Tag', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+  }
   response.headers.set('Timing-Allow-Origin', '*');
 
   return response;

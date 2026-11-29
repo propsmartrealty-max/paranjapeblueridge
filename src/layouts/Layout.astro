@@ -31,27 +31,36 @@ const {
   pseoData
 } = Astro.props;
 
-const canonicalUrl = (pathname === '/' || pathname === '') 
-  ? 'https://paranjapeblueridge.com/' 
-  : new URL(pathname, Astro.site).href.replace(/\/$/, '');
+const normalizedPathname = (pathname === '/' || pathname === '')
+  ? '/'
+  : `/${pathname.replace(/^\/+|\/+$/g, '')}`;
 
-const isMr = lang === 'mr' || pathname.startsWith('/mr');
-const englishPath = isMr 
-  ? (pathname === '/mr' ? '/' : pathname.replace(/^\/mr-?/, '/'))
-  : pathname;
-const marathiPath = isMr 
-  ? pathname 
-  : (pathname === '/' ? '/mr' : `/mr-${pathname.replace(/^\//, '')}`);
+const resolvedOgImage = ogImage.startsWith('http')
+  ? ogImage
+  : `https://paranjapeblueridge.com/${ogImage.replace(/^\/+/, '')}`;
 
-const enUrl = (englishPath === '/' || englishPath === '') 
-  ? 'https://paranjapeblueridge.com/' 
+const canonicalUrl = normalizedPathname === '/'
+  ? 'https://paranjapeblueridge.com/'
+  : new URL(normalizedPathname, Astro.site).href.replace(/\/$/, '');
+
+const isErrorPage = normalizedPathname === '/404';
+const emitCanonical = !isErrorPage;
+
+const isMr = lang === 'mr' || normalizedPathname === '/mr' || normalizedPathname.startsWith('/mr-');
+const englishPath = isMr
+  ? (normalizedPathname === '/mr' ? '/' : normalizedPathname.replace(/^\/mr-?/, '/'))
+  : normalizedPathname;
+const marathiPath = isMr
+  ? normalizedPathname
+  : (normalizedPathname === '/' ? '/mr' : `/mr-${normalizedPathname.replace(/^\//, '')}`);
+
+const enUrl = (englishPath === '/' || englishPath === '')
+  ? 'https://paranjapeblueridge.com/'
   : new URL(englishPath, Astro.site).href.replace(/\/$/, '');
 const mrUrl = new URL(marathiPath, Astro.site).href.replace(/\/$/, '');
 const BILINGUAL_PATHS = new Set([
   '/',
   '/mr',
-  '/hinjewadi-micro-market',
-  '/mr-hinjewadi-micro-market',
   '/paranjape-blue-ridge-promenade-hinjewadi-pune',
   '/mr-paranjape-blue-ridge-promenade-hinjewadi-pune',
   '/paranjape-blue-ridge-the-altius-hinjewadi-pune',
@@ -74,7 +83,7 @@ const BILINGUAL_PATHS = new Set([
   '/mr-paranjape-blue-ridge-41-hinjewadi-pune/3-bhk-flats'
 ]);
 
-const hasMarathiCounterpart = BILINGUAL_PATHS.has(pathname);
+const hasMarathiCounterpart = !noindex && BILINGUAL_PATHS.has(normalizedPathname);
 ---
 
 <!DOCTYPE html>
@@ -85,7 +94,7 @@ const hasMarathiCounterpart = BILINGUAL_PATHS.has(pathname);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
-    <link rel="canonical" href={canonicalUrl} />
+    {emitCanonical && <link rel="canonical" href={canonicalUrl} />}
     <link rel="manifest" href="/manifest.json" />
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -106,16 +115,20 @@ const hasMarathiCounterpart = BILINGUAL_PATHS.has(pathname);
     <meta name="msvalidate.01" content="4F8E4DF8A7E0017AE3DE3946C37A3B7E" />
 
     <!-- Dynamic Hreflang Multi-Regional Links (Self-referential & Page-specific) -->
-    <link rel="alternate" hreflang="x-default" href={enUrl} />
-    <link rel="alternate" hreflang="en-IN" href={enUrl} />
-    <link rel="alternate" hreflang="en-US" href={enUrl} />
-    <link rel="alternate" hreflang="en-GB" href={enUrl} />
-    <link rel="alternate" hreflang="en-AE" href={enUrl} />
-    <link rel="alternate" hreflang="en-SG" href={enUrl} />
-    <link rel="alternate" hreflang="en-AU" href={enUrl} />
-    <link rel="alternate" hreflang="en-CA" href={enUrl} />
-    {hasMarathiCounterpart && (
-      <link rel="alternate" hreflang="mr-IN" href={mrUrl} />
+    {!noindex && (
+      <>
+        <link rel="alternate" hreflang="x-default" href={enUrl} />
+        <link rel="alternate" hreflang="en-IN" href={enUrl} />
+        <link rel="alternate" hreflang="en-US" href={enUrl} />
+        <link rel="alternate" hreflang="en-GB" href={enUrl} />
+        <link rel="alternate" hreflang="en-AE" href={enUrl} />
+        <link rel="alternate" hreflang="en-SG" href={enUrl} />
+        <link rel="alternate" hreflang="en-AU" href={enUrl} />
+        <link rel="alternate" hreflang="en-CA" href={enUrl} />
+        {hasMarathiCounterpart && (
+          <link rel="alternate" hreflang="mr-IN" href={mrUrl} />
+        )}
+      </>
     )}
 
     <!-- Open Graph & Social Cards -->
@@ -123,7 +136,7 @@ const hasMarathiCounterpart = BILINGUAL_PATHS.has(pathname);
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={resolvedOgImage} />
     <meta property="og:site_name" content="Paranjape Blue Ridge" />
     <meta property="og:locale" content={lang === 'mr' ? 'mr_IN' : 'en_IN'} />
 
@@ -132,7 +145,7 @@ const hasMarathiCounterpart = BILINGUAL_PATHS.has(pathname);
     <meta name="twitter:site" content="@ParanjapeSchemes" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image" content={resolvedOgImage} />
 
     <!-- Performance & Preconnect Directives (Strictly <= 2 preconnect origins to prevent mobile socket contention) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -140,7 +153,7 @@ const hasMarathiCounterpart = BILINGUAL_PATHS.has(pathname);
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
     <link rel="dns-prefetch" href="https://challenges.cloudflare.com" />
     <link rel="alternate" type="application/rss+xml" title="Paranjape Blue Ridge Insights" href="https://paranjapeblueridge.com/feed.xml" />
-    {(pathname === '/' || pathname === '/mr') && (
+    {(normalizedPathname === '/' || normalizedPathname === '/mr') && (
       <>
         <link rel="preload" as="image" href="/assets/images/pscl-blue-ridge-aerial-drone-mobile-v2.webp" media="(max-width: 640px)" fetchpriority="high" type="image/webp" />
         <link rel="preload" as="image" href="/assets/images/pscl-blue-ridge-aerial-drone.webp" media="(min-width: 641px)" fetchpriority="high" type="image/webp" />
@@ -206,7 +219,7 @@ const hasMarathiCounterpart = BILINGUAL_PATHS.has(pathname);
 
 
     <!-- Schema.org JSON-LD Structured Data Engine -->
-    <JSONLD pathname={pathname} projectData={projectData} pseoData={pseoData} />
+    <JSONLD pathname={normalizedPathname} projectData={projectData} pseoData={pseoData} />
   </head>
   <body class="antialiased bg-[#FAF9F6] text-[#070D1A] min-h-screen flex flex-col">
     <!-- Accessibility Skip Link -->

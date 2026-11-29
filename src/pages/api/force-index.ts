@@ -16,7 +16,7 @@ export const GET: APIRoute = async ({ request }) => {
   }
 
   try {
-    const bingPingUrl = `https://www.bing.com/ping?sitemap=${encodeURIComponent(`${SITE_URL}/sitemap.xml`)}`;
+    const bingPingUrl = `https://www.bing.com/ping?sitemap=${encodeURIComponent(`${SITE_URL}/sitemap-index.xml`)}`;
     const bingPingResult = await fetch(bingPingUrl)
       .then(res => res.status === 200)
       .catch(() => false);
@@ -28,7 +28,6 @@ export const GET: APIRoute = async ({ request }) => {
       urlList: [
         `${SITE_URL}/`,
         `${SITE_URL}/directory`,
-        `${SITE_URL}/directory/1`,
         `${SITE_URL}/insights`,
         `${SITE_URL}/hinjewadi-micro-market`,
         `${SITE_URL}/paranjape-blue-ridge-promenade-hinjewadi-pune`,

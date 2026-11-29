@@ -309,14 +309,17 @@ function getSiloFAQs(silo: string, title: string, isMarathi: boolean) {
 
 interface JSONLDProps {
   pathname?: string;
+  projectData?: any;
+  pseoData?: any;
 }
 
-export default function JSONLD({ pathname = '/' }: JSONLDProps) {
-  const slug = pathname.replace(/^\//, '');
-  const pseoData = getPseoBySlug(slug);
-  const projectData = projects.find(p => p.slug === slug);
+export default function JSONLD({ pathname = '/', projectData: projectDataProp, pseoData: pseoDataProp }: JSONLDProps) {
+  const slug = pathname === '/' ? '' : pathname.replace(/^\/+|\/+$/g, '');
+  const baseSlug = slug.replace(/^mr-/, '');
+  const pseoData = pseoDataProp || getPseoBySlug(slug);
+  const projectData = projectDataProp || projects.find(p => p.slug === baseSlug || p.id === baseSlug);
 
-  const isMarathi = slug.startsWith('mr-') || pathname.includes('lang=mr');
+  const isMarathi = slug === 'mr' || slug.startsWith('mr-') || pathname.includes('lang=mr');
   const t = (en: string, mr: string) => isMarathi ? mr : en;
 
   // --- Core Schemas (present on every page) ---
@@ -439,7 +442,7 @@ export default function JSONLD({ pathname = '/' }: JSONLDProps) {
 
   // --- Breadcrumb Schema (Hierarchical Deep Parsing) ---
   const breadcrumbItems: { name: string; url: string }[] = [
-    { name: t("Home", "होम"), url: SITE_URL }
+    { name: t("Home", "होम"), url: `${SITE_URL}/` }
   ];
 
   const pathSegments = pathname.split('/').filter(Boolean);
@@ -720,7 +723,7 @@ export default function JSONLD({ pathname = '/' }: JSONLDProps) {
       "priceCurrency": "INR",
       "availability": "https://schema.org/InStock",
       "priceValidUntil": `${currentYear}-12-31`,
-      "url": `${SITE_URL}/blue-ridge-hinjewadi-site-visit`
+      "url": `${SITE_URL}/paranjape-blue-ridge-site-visit-booking-and-sales-gallery`
     }
   };
 
@@ -742,13 +745,6 @@ export default function JSONLD({ pathname = '/' }: JSONLDProps) {
       "polygon": "18.5786,73.7370 18.5801,73.7395 18.5765,73.7420 18.5740,73.7380 18.5786,73.7370"
     },
     "hasMap": "https://www.google.com/maps/place/Blue+Ridge,+Phase+1,+Rajiv+Gandhi+Infotech+Park,+Hinjawadi,+Maharashtra+411057/@18.5776944,73.7342787,1760m/data=!3m2!1e3!4b1!4m6!3m5!1s0x3bc2bbe4d114d579:0xfec1d303cfb8941a!8m2!3d18.5786825!4d73.7370331!16s%2Fg%2F11g6jqsr1q?entry=ttu&g_ep=EgoyMDI2MDgwNS4xIKXMDSoASAFQAw%3D%3D",
-    "subjectOf": {
-      "@type": "3DModel",
-      "name": "Paranjape Blue Ridge 360 Degree Virtual Show Flat Walkthrough",
-      "description": "Interactive 3D virtual walkthrough tour of luxury 3 & 4 BHK show flats at Paranjape Blue Ridge Hinjewadi.",
-      "encodingFormat": "model/gltf+json",
-      "contentUrl": `${SITE_URL}/assets/models/township-virtual-tour.gltf`
-    },
     "address": {
       "@type": "PostalAddress",
       "streetAddress": t("Rajiv Gandhi Infotech Park, Phase 1", "राजीव गांधी इन्फोटेक पार्क, फेज १"),
@@ -1013,7 +1009,7 @@ export default function JSONLD({ pathname = '/' }: JSONLDProps) {
       "image": {
         "@type": "ImageObject",
         "@id": `${SITE_URL}/${pseoData.slug}#primary-image`,
-        "url": `${SITE_URL}/api/og?title=${encodeURIComponent(pseoData.title)}&type=Sovereign%20Portal`,
+        "url": `${SITE_URL}/assets/images/pscl-blue-ridge-aerial-drone.webp`,
         "width": 1200,
         "height": 630
       },

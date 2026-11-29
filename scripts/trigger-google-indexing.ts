@@ -79,7 +79,7 @@ async function runGoogleIndexing() {
   }
 
   console.log("🗺️ Fetching dynamic URLs from master data...");
-  const allUrls: string[] = [SITE_URL, `${SITE_URL}/mr`, `${SITE_URL}/hinjewadi-micro-market`, `${SITE_URL}/mr-hinjewadi-micro-market`];
+  const allUrls: string[] = [`${SITE_URL}/`, `${SITE_URL}/mr`, `${SITE_URL}/hinjewadi-micro-market`];
 
   projects.forEach(p => {
     allUrls.push(`${SITE_URL}/${p.slug}`);

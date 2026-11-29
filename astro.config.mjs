@@ -21,7 +21,12 @@ export default defineConfig({
       applyBaseStyles: false,
     }),
     sitemap({
-      filter: (page) => !page.includes('/api/') && !page.includes('/404') && !page.includes('/sovereign-vault'),
+      filter: (page) =>
+        !page.includes('/api/') &&
+        !page.includes('/404') &&
+        !page.includes('/sovereign-vault') &&
+        !page.includes('/thank-you') &&
+        !/\/directory\/\d+\/?$/.test(page),
       serialize(item) {
         if (item.url !== 'https://paranjapeblueridge.com/' && item.url.endsWith('/')) {
           item.url = item.url.replace(/\/+$/, '');
