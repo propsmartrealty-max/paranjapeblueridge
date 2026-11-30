@@ -5,12 +5,20 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      force_reindex:
+        description: 'Force re-submission of all canonical URLs'
+        required: false
+        default: 'false'
+        type: string
   schedule:
+    # Run daily right after 00:00 PT Indexing API reset (08:35 UTC = 14:05 IST) and every 6 hours
+    - cron: '35 8 * * *'
     - cron: '0 */6 * * *'
 
 jobs:
   websub_ping:
-    name: WebSub & IndexNow Ping
+    name: WebSub, GSC Sitemap & IndexNow Sweep
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -31,40 +39,35 @@ jobs:
       - name: Install Dependencies
         run: npm ci || npm install --no-audit --no-fund --ignore-scripts
 
-      - name: Strict Build & Schema Validation (Anomaly Defense)
+      - name: Strict Astro Build & Schema Validation
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+          WRANGLER_LOG: 'none'
         run: |
-          echo "🛡️ Running strict Next.js build and schema validation..."
-          npm run build
-          echo "✅ Build and Schema mathematically verified. Proceeding to indexing sweep."
+          echo "🛡️ Running build scripts, schema validation, and Astro production build..."
+          node scripts/build-posts.js
+          npx tsx scripts/verify-schemas.ts
+          npx astro build
+          echo "✅ Build and schemas verified. Proceeding to indexing sweep."
 
-      - name: Ping Google WebSub
+      - name: Ping Google WebSub Hub
         run: |
-          echo "📡 Pinging Google WebSub to ingest RSS feed..."
+          echo "📡 Pinging Google WebSub hub for RSS feed..."
           RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" -X POST -d "hub.mode=publish" -d "hub.url=https://paranjapeblueridge.com/feed.xml" https://pubsubhubbub.appspot.com)
-          if [ "$RESPONSE" -eq 204 ]; then
-            echo "✅ Google WebSub successfully accepted the ping."
-          else
-            echo "⚠️ Google WebSub returned HTTP $RESPONSE (continuing)."
-          fi
+          echo "Google WebSub HTTP: $RESPONSE"
 
-      - name: Ping Global Webmaster Sitemaps (Google, Bing, Yandex)
-        run: |
-          echo "🌍 Pinging traditional sitemaps across global search engines..."
-          curl -s "https://www.google.com/ping?sitemap=https://paranjapeblueridge.com/sitemap.xml" > /dev/null || true
-          curl -s "https://www.bing.com/ping?sitemap=https://paranjapeblueridge.com/sitemap.xml" > /dev/null || true
-          echo "✅ Sitemap pings dispatched to Global Search Engines."
-
-      - name: Trigger IndexNow Sweep (Bing/Yahoo/Yandex)
+      - name: Trigger IndexNow Sweep (Bing/DuckDuckGo/IndexNow Network)
         run: |
           echo "⚡ Running IndexNow push..."
-          npx tsx scripts/trigger-indexnow.ts || echo "IndexNow script execution finished (graceful pass)."
+          npx tsx scripts/trigger-indexnow.ts || echo "IndexNow script execution finished."
 
-      - name: Trigger Google Indexing API
+      - name: Trigger Google Search Console Sitemap & Indexing API
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          FORCE_REINDEX: ${{ inputs.force_reindex || 'false' }}
         run: |
-          echo "🚀 Executing Google Indexing API Intelligent State Machine..."
+          echo "🚀 Executing Google Indexing & Search Console pipeline..."
           npx tsx scripts/trigger-google-indexing.ts || echo "Google Indexing API step completed."
 
       - name: Commit State Memory Back to Repo

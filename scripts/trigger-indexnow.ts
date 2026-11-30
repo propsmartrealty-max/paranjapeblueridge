@@ -3,18 +3,31 @@ import { getCanonicalIndexableUrls, CANONICAL_SITE_URL } from '../src/utils/cano
 const SITE_URL = CANONICAL_SITE_URL;
 const INDEXNOW_KEY = '37ed22dc3eab4b13b1cd3f21975e533c';
 
+async function submitToEndpoint(endpoint: string, payload: object): Promise<{ endpoint: string; ok: boolean; status?: number; error?: string }> {
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify(payload),
+    });
+    return { endpoint, ok: res.ok || res.status === 200 || res.status === 202, status: res.status };
+  } catch (err: unknown) {
+    return {
+      endpoint,
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
 async function triggerIndexNow() {
-  console.log('⚡ Starting IndexNow API Sweep for Bing & Yahoo...');
+  console.log('⚡ Starting IndexNow API Sweep for Bing, DuckDuckGo & Yandex...');
 
-  // 1. Collect all canonical indexable URLs
   const urls = getCanonicalIndexableUrls(SITE_URL);
+  console.log(`📡 Collected ${urls.length} canonical URLs for IndexNow submission.`);
 
-  console.log(`📡 Collected ${urls.length} total URLs for IndexNow submission.`);
-
-  // 2. The IndexNow API requires a POST request with max 10,000 URLs per batch.
-  // We partition into batches of 9,500 to guarantee API acceptance.
   const BATCH_SIZE = 9500;
-  let hasFailure = false;
+  let primaryAccepted = true;
 
   for (let i = 0; i < urls.length; i += BATCH_SIZE) {
     const urlBatch = urls.slice(i, i + BATCH_SIZE);
@@ -24,50 +37,37 @@ async function triggerIndexNow() {
       host: 'paranjapeblueridge.com',
       key: INDEXNOW_KEY,
       keyLocation: `${SITE_URL}/${INDEXNOW_KEY}.txt`,
-      urlList: urlBatch
+      urlList: urlBatch,
     };
 
-    try {
-      const [bingRes, yandexRes] = await Promise.all([
-        fetch('https://api.indexnow.org/indexnow', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json; charset=utf-8' },
-          body: JSON.stringify(payload)
-        }),
-        fetch('https://yandex.com/indexnow', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json; charset=utf-8' },
-          body: JSON.stringify(payload)
-        })
-      ]);
+    const [indexNowRes, bingRes, yandexRes] = await Promise.all([
+      submitToEndpoint('https://api.indexnow.org/indexnow', payload),
+      submitToEndpoint('https://www.bing.com/indexnow', payload),
+      submitToEndpoint('https://yandex.com/indexnow', payload),
+    ]);
 
-      if (!bingRes.ok || !yandexRes.ok) {
-        hasFailure = true;
-        console.error(`❌ Batch ${Math.floor(i / BATCH_SIZE) + 1} FAILED: Bing status ${bingRes.status}, Yandex status ${yandexRes.status}`);
-      }
-    } catch (err) {
-      hasFailure = true;
-      console.error(`❌ Batch ${Math.floor(i / BATCH_SIZE) + 1} ERROR:`, err);
+    console.log(`   • api.indexnow.org: ${indexNowRes.ok ? `HTTP ${indexNowRes.status}` : `failed (${indexNowRes.status ?? indexNowRes.error})`}`);
+    console.log(`   • www.bing.com/indexnow: ${bingRes.ok ? `HTTP ${bingRes.status}` : `failed (${bingRes.status ?? bingRes.error})`}`);
+    if (yandexRes.ok) {
+      console.log(`   • yandex.com/indexnow: HTTP ${yandexRes.status}`);
+    } else {
+      console.warn(`   ⚠️ yandex.com/indexnow optional mirror unreachable (${yandexRes.status ?? yandexRes.error}); IndexNow network shares submissions automatically.`);
+    }
+
+    if (!indexNowRes.ok && !bingRes.ok) {
+      primaryAccepted = false;
     }
   }
 
-  // Baidu Ping (Sitemap submission)
-  try {
-    const baiduRes = await fetch('http://ping.baidu.com/ping/RPC2?sitemap=https://paranjapeblueridge.com/sitemap-index.xml', { method: 'GET' });
-    if (!baiduRes.ok) console.warn(`⚠️ Baidu Ping returned status: ${baiduRes.status}`);
-  } catch (e) {
-    // Ignore silent warnings for Baidu network constraints
-  }
-
-  // Note: Google officially deprecated and disabled https://www.google.com/ping in Dec 2023.
-  // Google indexing is driven by Google Indexing API (scripts/push-google-indexing.ts) and Google Search Console sitemaps.
-  console.log('ℹ️ Google sitemaps are refreshed via Google Search Console & Google Indexing API.');
-
-  if (!hasFailure) {
-    console.log(`✅ SUCCESS: Bing, Yahoo, Yandex, Baidu, and DuckDuckGo have accepted all ${urls.length} URLs in batched queues!`);
+  if (primaryAccepted) {
+    console.log(`✅ IndexNow network accepted all ${urls.length} canonical URLs.`);
   } else {
-    console.error(`❌ FAILED: Some batches in the IndexNow API sweep encountered issues.`);
+    console.error('❌ Both primary IndexNow endpoints failed.');
+    process.exitCode = 1;
   }
 }
 
-triggerIndexNow();
+triggerIndexNow().catch(err => {
+  console.error('❌ Fatal IndexNow error:', err);
+  process.exitCode = 1;
+});

@@ -30,20 +30,20 @@ const SITE_URL_ENCODED = encodeURIComponent(SITE_URL + '/');
 const KEY_FILE = path.join(__dirname, 'google-service-account.json');
 const INDEXNOW_KEY = '37ed22dc3eab4b13b1cd3f21975e533c';
 
-// Priority pages — always crawled first regardless of quota
+// Priority pages — canonical routes crawled first regardless of quota
 const PRIORITY_PAGES = [
   `${SITE_URL}/`,
   `${SITE_URL}/paranjape-blue-ridge-promenade-hinjewadi-pune`,
-  `${SITE_URL}/paranjape-blue-ridge-altius-hinjewadi-pune`,
+  `${SITE_URL}/paranjape-blue-ridge-the-altius-hinjewadi-pune`,
   `${SITE_URL}/paranjape-blue-ridge-41-hinjewadi-pune`,
+  `${SITE_URL}/blue-ridge/ongoing-projects`,
+  `${SITE_URL}/why-paranjape`,
   `${SITE_URL}/hinjewadi-micro-market`,
-  `${SITE_URL}/pune-real-estate-market`,
-  `${SITE_URL}/2-bhk-flats-near-infosys-hinjewadi`,
-  `${SITE_URL}/3-bhk-flats-near-infosys-hinjewadi`,
-  `${SITE_URL}/high-rental-yield-properties-in-hinjewadi-phase-1`,
-  `${SITE_URL}/blue-ridge-vs-life-republic`,
-  `${SITE_URL}/insights/why-blue-ridge-hinjewadi-best-investment-2026`,
-  `${SITE_URL}/insights/hinjewadi-metro-line-3-impact-blue-ridge-property`,
+  `${SITE_URL}/flats-near-infosys-hinjewadi-phase-1`,
+  `${SITE_URL}/3-bhk-flats-in-paranjape-blue-ridge-hinjewadi`,
+  `${SITE_URL}/rental-yield-in-hinjewadi-phase-1-real-estate`,
+  `${SITE_URL}/blue-ridge-vs-life-republic-township-comparison`,
+  `${SITE_URL}/hinjewadi-metro-line-3-connectivity-to-blue-ridge`,
 ];
 
 function sleep(ms) {
@@ -66,40 +66,37 @@ function resolveCredentials() {
 // SITEMAP FETCHER
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 async function fetchSitemapUrls() {
-  const res = await fetch(`${SITE_URL}/sitemap.xml`);
+  const res = await fetch(`${SITE_URL}/sitemap-0.xml`);
   const xml = await res.text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1].trim());
   return [...new Set(urls)];
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHANNEL 1: GOOGLE SITEMAP PING (no auth, no quota)
+// CHANNEL 1: GOOGLE WEBSUB HUB PING (no auth, no quota)
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 async function channel1_sitemapPing() {
-  console.log('\n📡 CHANNEL 1: Google Sitemap Ping');
+  console.log('\n📡 CHANNEL 1: Google WebSub Hub Ping');
 
-  const sitemaps = [
-    `${SITE_URL}/sitemap.xml`,
-    `${SITE_URL}/sitemap-0.xml`,
-  ];
-
+  const feedUrl = `${SITE_URL}/feed.xml`;
   let success = 0;
-  for (const sitemapUrl of sitemaps) {
-    try {
-      const pingUrl = `https://www.google.com/ping?sitemap=${encodeURIComponent(sitemapUrl)}`;
-      const res = await fetch(pingUrl, { method: 'GET' });
-      if (res.ok || res.status === 200) {
-        console.log(`   ✅ Pinged: ${sitemapUrl} → HTTP ${res.status}`);
-        success++;
-      } else {
-        console.log(`   ⚠️  Ping returned HTTP ${res.status} for ${sitemapUrl}`);
-      }
-    } catch (e) {
-      console.log(`   ⚠️  Ping failed: ${e.message}`);
+  try {
+    const body = new URLSearchParams({ 'hub.mode': 'publish', 'hub.url': feedUrl });
+    const res = await fetch('https://pubsubhubbub.appspot.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString(),
+    });
+    if (res.ok || res.status === 204) {
+      console.log(`   ✅ WebSub pinged: ${feedUrl} → HTTP ${res.status}`);
+      success++;
+    } else {
+      console.log(`   ⚠️  WebSub returned HTTP ${res.status}`);
     }
-    await sleep(500);
+  } catch (e) {
+    console.log(`   ⚠️  WebSub ping failed: ${e.message}`);
   }
-  console.log(`   📊 Sitemap Ping: ${success}/${sitemaps.length} successful`);
+  console.log(`   📊 WebSub Ping: ${success}/1 successful`);
   return success;
 }
 
@@ -123,36 +120,42 @@ async function channel2_searchConsoleSitemap() {
   const token = accessToken.token || accessToken;
 
   const sitemaps = [
-    `${SITE_URL}/sitemap.xml`,
+    `${SITE_URL}/sitemap-index.xml`,
     `${SITE_URL}/sitemap-0.xml`,
   ];
 
-  let success = 0;
-  for (const sitemapUrl of sitemaps) {
-    try {
-      // PUT /webmasters/v3/sites/{siteUrl}/sitemaps/{feedpath}
-      const apiUrl = `https://www.googleapis.com/webmasters/v3/sites/${SITE_URL_ENCODED}/sitemaps/${encodeURIComponent(sitemapUrl)}`;
-      const res = await fetch(apiUrl, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
+  const siteProps = [
+    encodeURIComponent('sc-domain:paranjapeblueridge.com'),
+    SITE_URL_ENCODED,
+  ];
 
-      if (res.ok || res.status === 204 || res.status === 200) {
-        console.log(`   ✅ Submitted to Search Console: ${sitemapUrl}`);
-        success++;
-      } else {
-        const body = await res.text();
-        console.log(`   ⚠️  Search Console returned ${res.status}: ${body.slice(0, 120)}`);
+  let success = 0;
+  for (const propEncoded of siteProps) {
+    for (const sitemapUrl of sitemaps) {
+      try {
+        const apiUrl = `https://www.googleapis.com/webmasters/v3/sites/${propEncoded}/sitemaps/${encodeURIComponent(sitemapUrl)}`;
+        const res = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        });
+
+        if (res.ok || res.status === 204 || res.status === 200) {
+          console.log(`   ✅ Submitted [${decodeURIComponent(propEncoded)}]: ${sitemapUrl}`);
+          success++;
+        } else {
+          const body = await res.text();
+          console.log(`   ⚠️  Search Console returned ${res.status}: ${body.slice(0, 120)}`);
+        }
+      } catch (e) {
+        console.log(`   ⚠️  Search Console submit failed: ${e.message}`);
       }
-    } catch (e) {
-      console.log(`   ⚠️  Search Console submit failed: ${e.message}`);
+      await sleep(300);
     }
-    await sleep(500);
   }
-  console.log(`   📊 SC Sitemap Submit: ${success}/${sitemaps.length} successful`);
+  console.log(`   📊 SC Sitemap Submit: ${success}/${sitemaps.length * siteProps.length} successful`);
   return success;
 }
 
