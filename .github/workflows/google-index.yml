@@ -66,6 +66,7 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
           FORCE_REINDEX: ${{ inputs.force_reindex || 'false' }}
+          PRIORITIZE_UNINDEXED: ${{ github.event_name == 'schedule' && 'true' || 'false' }}
         run: |
           echo "🚀 Executing Google Indexing & Search Console pipeline..."
           npx tsx scripts/trigger-google-indexing.ts || echo "Google Indexing API step completed."

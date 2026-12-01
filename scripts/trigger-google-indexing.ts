@@ -12,6 +12,14 @@ const REFRESH_DAYS = 14;
 // Treat timestamps predating the canonical/edge hardening release as needing fresh submission
 const MIN_VALID_CACHE_ISO = '2026-11-29T07:00:00.000Z';
 
+// Known legacy www URLs that need Googlebot re-crawl to register 301 -> apex & drop www canonicals
+const KNOWN_STALE_WWW_URLS = [
+  'https://www.paranjapeblueridge.com/',
+  'https://www.paranjapeblueridge.com/paranjape-blue-ridge-promenade-hinjewadi-pune',
+  'https://www.paranjapeblueridge.com/paranjape-blue-ridge-the-altius-hinjewadi-pune',
+  'https://www.paranjapeblueridge.com/paranjape-blue-ridge-41-hinjewadi-pune',
+];
+
 function getCredentials() {
   const localPath = path.join(process.cwd(), 'scripts/google-service-account.json');
   if (fs.existsSync(localPath)) {
@@ -81,10 +89,87 @@ async function pingWebSubFeed(feedUrl: string) {
   }
 }
 
+async function discoverStaleWwwUrls(
+  webmasters: ReturnType<typeof google.webmasters>,
+  siteUrl: string | undefined
+): Promise<string[]> {
+  const wwwSet = new Set<string>(KNOWN_STALE_WWW_URLS);
+  if (!siteUrl) return Array.from(wwwSet);
+
+  try {
+    const endDate = new Date().toISOString().slice(0, 10);
+    const startDate = new Date(Date.now() - 28 * 86400000).toISOString().slice(0, 10);
+    const res = await webmasters.searchanalytics.query({
+      siteUrl,
+      requestBody: {
+        startDate,
+        endDate,
+        dimensions: ['page'],
+        rowLimit: 250,
+      },
+    });
+    for (const row of res.data.rows || []) {
+      const pageUrl = row.keys?.[0];
+      if (pageUrl && pageUrl.includes('://www.paranjapeblueridge.com')) {
+        wwwSet.add(pageUrl);
+      }
+    }
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(`⚠️ Could not query GSC Search Analytics for www URLs: ${msg}`);
+  }
+  return Array.from(wwwSet);
+}
+
+async function findUnindexedCanonicalUrls(
+  searchconsole: ReturnType<typeof google.searchconsole>,
+  siteUrl: string,
+  urls: string[]
+): Promise<{ unindexed: string[]; canonicalMismatch: string[]; indexedCount: number }> {
+  const unindexed: string[] = [];
+  const canonicalMismatch: string[] = [];
+  let indexedCount = 0;
+  const concurrency = 10;
+
+  for (let i = 0; i < urls.length; i += concurrency) {
+    const batch = urls.slice(i, i + concurrency);
+    const results = await Promise.all(
+      batch.map(async url => {
+        try {
+          const res = await searchconsole.urlInspection.index.inspect(
+            { requestBody: { inspectionUrl: url, siteUrl } },
+            { timeout: 10000 }
+          );
+          const idx = res.data.inspectionResult?.indexStatusResult;
+          return { url, idx };
+        } catch {
+          return { url, idx: null };
+        }
+      })
+    );
+    for (const { url, idx } of results) {
+      if (!idx) continue;
+      const isIndexed = idx.coverageState === 'Submitted and indexed';
+      const hasMismatch = Boolean(idx.googleCanonical && idx.googleCanonical !== url);
+      if (hasMismatch) {
+        canonicalMismatch.push(url);
+      } else if (isIndexed) {
+        indexedCount++;
+      } else {
+        unindexed.push(url);
+      }
+    }
+  }
+
+  return { unindexed, canonicalMismatch, indexedCount };
+}
+
 async function runGoogleIndexing() {
   console.log('🚀 Starting Google Indexing & Search Console Sovereign Pipeline...');
   const forceReindex =
     process.argv.includes('--force') || process.env.FORCE_REINDEX === 'true';
+  const unindexedMode =
+    process.argv.includes('--unindexed') || process.env.PRIORITIZE_UNINDEXED === 'true';
 
   const credentials = getCredentials();
   if (!credentials) {
@@ -181,23 +266,42 @@ async function runGoogleIndexing() {
     `🧹 Pruned cache: ${Object.keys(rawCache).length} -> ${Object.keys(cache).length} valid post-hardening entries across ${allUrls.length} canonical URLs.`
   );
 
-  // 4. Filter due URLs
+  // 4. Filter due canonical URLs & optionally prioritize unindexed / stale www URLs
   const now = new Date();
-  const urlsToSubmit: string[] = [];
+  const dueSet = new Set<string>();
 
   for (const url of allUrls) {
     const lastSubmitted = cache[url];
     if (!lastSubmitted) {
-      urlsToSubmit.push(url);
+      dueSet.add(url);
     } else {
       const daysSince = (now.getTime() - new Date(lastSubmitted).getTime()) / (1000 * 3600 * 24);
       if (daysSince > REFRESH_DAYS) {
-        urlsToSubmit.push(url);
+        dueSet.add(url);
       }
     }
   }
 
-  console.log(`📡 Found ${urlsToSubmit.length} canonical URLs queued for Indexing API submission.`);
+  let staleWwwUrls: string[] = [];
+  if (unindexedMode && preferredInspectSite) {
+    console.log(`🔎 Auditing live GSC index status across ${allUrls.length} canonical URLs...`);
+    const { unindexed, canonicalMismatch, indexedCount } = await findUnindexedCanonicalUrls(
+      searchconsole,
+      preferredInspectSite,
+      allUrls
+    );
+    staleWwwUrls = await discoverStaleWwwUrls(webmasters, preferredInspectSite);
+    console.log(
+      `📊 GSC Audit: indexed=${indexedCount}/${allUrls.length}, canonicalMismatch=${canonicalMismatch.length}, unindexed=${unindexed.length}, staleWww=${staleWwwUrls.length}`
+    );
+    for (const u of canonicalMismatch) dueSet.add(u);
+    for (const u of unindexed) dueSet.add(u);
+  } else if (forceReindex) {
+    staleWwwUrls = await discoverStaleWwwUrls(webmasters, preferredInspectSite);
+  }
+
+  const urlsToSubmit = Array.from(new Set([...dueSet, ...staleWwwUrls]));
+  console.log(`📡 Found ${urlsToSubmit.length} URLs queued for Indexing API submission (${dueSet.size} canonical + ${staleWwwUrls.length} www purge).`);
   if (urlsToSubmit.length === 0) {
     fs.writeFileSync(CACHE_FILE, JSON.stringify(cache, null, 2) + '\n');
     console.log('✅ All canonical URLs are up-to-date in Google Indexing cache.');
@@ -208,12 +312,17 @@ async function runGoogleIndexing() {
   console.log(`⚡ Attempting ${batch.length} URLs (daily Indexing API quota max ${MAX_URLS_PER_RUN}).`);
 
   let successCount = 0;
+  let wwwPurgedCount = 0;
   for (const url of batch) {
     try {
       await indexing.urlNotifications.publish({
         requestBody: { url, type: 'URL_UPDATED' },
       });
-      cache[url] = now.toISOString();
+      if (validSet.has(url)) {
+        cache[url] = now.toISOString();
+      } else {
+        wwwPurgedCount++;
+      }
       successCount++;
     } catch (error: unknown) {
       const errObj = error as { code?: number; errors?: Array<{ reason?: string }>; message?: string };
@@ -231,7 +340,9 @@ async function runGoogleIndexing() {
   }
 
   fs.writeFileSync(CACHE_FILE, JSON.stringify(cache, null, 2) + '\n');
-  console.log(`🎉 Google Indexing run finished: submitted=${successCount}, cached=${Object.keys(cache).length}/${allUrls.length}.`);
+  console.log(
+    `🎉 Google Indexing run finished: submitted=${successCount} (wwwPurged=${wwwPurgedCount}), cached=${Object.keys(cache).length}/${allUrls.length}.`
+  );
 }
 
 runGoogleIndexing().catch(err => {
