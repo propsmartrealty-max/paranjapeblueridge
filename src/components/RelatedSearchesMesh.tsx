@@ -32,6 +32,18 @@ export default function RelatedSearchesMesh({ currentSlug, silo }: RelatedSearch
             </a>
           ))}
         </div>
+
+        <div className="mt-10 pt-6 border-t border-slate-200 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono">
+          <span className="text-slate-500 uppercase tracking-wider font-bold">Core Township Pillars:</span>
+          <a href="/" className="text-[#785415] hover:underline font-bold no-underline">Paranjape Blue Ridge Home</a>
+          <a href="/paranjape-blue-ridge-promenade-hinjewadi-pune" className="text-[#785415] hover:underline font-bold no-underline">Promenade Residences</a>
+          <a href="/paranjape-blue-ridge-the-altius-hinjewadi-pune" className="text-[#785415] hover:underline font-bold no-underline">The Altius</a>
+          <a href="/paranjape-blue-ridge-41-hinjewadi-pune" className="text-[#785415] hover:underline font-bold no-underline">Ridges 41</a>
+          <a href="/why-paranjape" className="text-[#785415] hover:underline font-bold no-underline">Paranjape Schemes (PSCL)</a>
+          <a href="/blue-ridge-sez-tech-park" className="text-[#785415] hover:underline font-bold no-underline">IT SEZ Tech Park</a>
+          <a href="/hinjewadi-micro-market" className="text-[#785415] hover:underline font-bold no-underline">Hinjewadi Phase 1</a>
+          <a href="/nri-investment" className="text-[#785415] hover:underline font-bold no-underline">NRI Desk</a>
+        </div>
       </div>
     </section>
   );

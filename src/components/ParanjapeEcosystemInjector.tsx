@@ -133,29 +133,26 @@ export default function ParanjapeEcosystemInjector() {
   };
 
   return (
-    <section aria-label="Paranjape Blue Ridge Keyword Ecosystem" className="w-full bg-[#FAF9F6] border-t-2 border-slate-200 py-12 text-[#070D1A]">
+    <section aria-label="Paranjape Blue Ridge Ecosystem Directory" className="w-full bg-[#FAF9F6] border-t-2 border-slate-200 py-12 text-[#070D1A]">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6">
-        <details className="group border-2 border-slate-200 rounded-3xl overflow-hidden bg-white shadow-xs">
-          <summary className="cursor-pointer px-6 py-5 flex items-center justify-between bg-slate-50 hover:bg-amber-50/50 transition-colors list-none">
+        <div className="border-2 border-slate-200 rounded-3xl overflow-hidden bg-white shadow-xs">
+          <div className="px-6 py-5 flex items-center justify-between bg-slate-50 border-b border-slate-200">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-amber-100/80 border border-amber-300 flex items-center justify-center text-[#785415] shrink-0">
                 <Building2 size={18} />
               </div>
               <div>
-                <span className="text-[#070D1A] text-xs sm:text-sm uppercase tracking-wider font-bold font-mono block">
-                  Paranjape Blue Ridge Township Directory & Infrastructure Guides
-                </span>
+                <h2 className="text-[#070D1A] text-xs sm:text-sm uppercase tracking-wider font-bold font-mono">
+                  Paranjape Schemes &amp; Blue Ridge Hinjewadi Ecosystem
+                </h2>
                 <p className="text-slate-600 text-[11px] mt-0.5 font-sans font-medium">
-                  Verified topical index of Paranjape Blue Ridge residential clusters, IT SEZ infrastructure, and pricing guides.
+                  Complete topical directory of Paranjape Schemes Pune developments, Blue Ridge clusters, IT SEZ infrastructure, and buyer guides.
                 </p>
               </div>
             </div>
-            <div className="text-[#785415] group-open:rotate-180 transition-transform duration-300 shrink-0">
-              <ChevronDown size={20} />
-            </div>
-          </summary>
-          
-          <div className="p-6 md:p-8 bg-white border-t border-slate-200">
+          </div>
+
+          <div className="p-6 md:p-8 bg-white">
             {/* Editorial Overview */}
             <div className="mb-8 pb-6 border-b border-slate-100">
               <div className="text-[#070D1A] text-xs font-bold mb-2 uppercase tracking-wider font-mono">
@@ -223,7 +220,7 @@ export default function ParanjapeEcosystemInjector() {
             </div>
 
           </div>
-        </details>
+        </div>
       </div>
     </section>
   );

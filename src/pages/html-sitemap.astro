@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { projects } from '../data/master-data';
 import { curatedPseoUrls } from '../data/seo-matrix';
 import { getAllPosts } from '../utils/mdxUtils';
+import ParanjapeEcosystemInjector from '../components/ParanjapeEcosystemInjector';
 
 export const prerender = true;
 
@@ -201,6 +202,11 @@ const mdxPosts = getAllPosts();
         <span>•</span>
         <a href="/api/llm-context.json" class="text-[#785415] font-bold">JSON-LD Graph</a>
       </div>
+    </div>
+
+    <!-- 7. Complete Paranjape Schemes & Blue Ridge Hinjewadi Topical Ecosystem -->
+    <div class="mt-12">
+      <ParanjapeEcosystemInjector />
     </div>
 
   </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { getPseoBySlug } from '@/data/seo-matrix';
 import { projects } from '@/data/master-data';
+import { ecosystemCategories } from '../data/ecosystem-keywords';
 
 const SITE_URL = 'https://paranjapeblueridge.com';
 
@@ -373,28 +374,23 @@ export default function JSONLD({ pathname = '/', projectData: projectDataProp, p
       "Excellence in Real Estate Development 35+ Years",
       "MahaRERA Quality & Delivery Benchmark"
     ],
-    "knowsAbout": [
-      "Pune Real Estate Market",
-      "Paranjape Schemes Projects",
-      "Paranjape Schemes Construction Ltd",
-      "Paranjape Blue Ridge Hinjewadi",
-      "Paranjape Blue Ridge Phase 1 Pune",
-      "Promenade Residences Blue Ridge",
-      "The Altius Riverside Blue Ridge",
-      "Ridges 41 Blue Ridge",
-      "Paranjape Forest Trails Bhugaon",
-      "Paranjape Athashri Senior Living",
-      "Paranjape Trident Towers Wakad",
-      "Paranjape Highgardens Hinjewadi",
-      "138-Acre Integrated Townships",
-      "MahaRERA Certified Projects",
-      "NRI Real Estate Investment India",
-      "Mivan Construction Technology",
-      "Luxury High-Rise Apartments Pune",
-      "Walk-to-Work IT Park Housing",
-      "Blue Ridge IT SEZ Tech Park",
-      "Blue Ridge Public School ICSE"
-    ],
+    "knowsAbout": (pathname === '/' || pathname === '/why-paranjape')
+      ? Array.from(new Set([
+          "Pune Real Estate Market",
+          "Paranjape Schemes Projects",
+          "Paranjape Schemes Construction Ltd",
+          "Paranjape Blue Ridge Hinjewadi",
+          "Paranjape Blue Ridge Phase 1 Pune",
+          ...ecosystemCategories.flatMap(c => c.keywords)
+        ]))
+      : [
+          "Pune Real Estate Market",
+          "Paranjape Schemes Projects",
+          "Paranjape Schemes Construction Ltd",
+          "Paranjape Blue Ridge Hinjewadi",
+          "138-Acre Integrated Townships",
+          "MahaRERA Certified Projects"
+        ],
     "contactPoint": {
       "@type": "ContactPoint",
       "telephone": "+91-20-67210000",
