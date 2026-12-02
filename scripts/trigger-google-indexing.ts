@@ -297,7 +297,7 @@ async function runGoogleIndexing() {
     for (const u of canonicalMismatch) dueSet.add(u);
     for (const u of unindexed) dueSet.add(u);
   } else if (forceReindex) {
-    staleWwwUrls = await discoverStaleWwwUrls(webmasters, preferredInspectSite);
+    staleWwwUrls = await discoverStaleWwwUrls(webmasters, preferredInspectSite ?? undefined);
   }
 
   const urlsToSubmit = Array.from(new Set([...dueSet, ...staleWwwUrls]));

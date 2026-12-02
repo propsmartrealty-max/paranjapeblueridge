@@ -1119,5 +1119,8 @@ export default function JSONLD({ pathname = '/', projectData: projectDataProp, p
     "@context": "https://schema.org",
     "@graph": graph
   };
-  return React.createElement('script', { type: 'application/ld+json', dangerouslySetInnerHTML: { __html: JSON.stringify(schema) } });
+  return React.createElement('script', {
+    type: 'application/ld+json',
+    dangerouslySetInnerHTML: { __html: JSON.stringify(schema).replace(/</g, '\\u003c') },
+  });
 }

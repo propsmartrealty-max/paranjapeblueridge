@@ -74,7 +74,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
     const turnstileToken = body.turnstileToken;
     const turnstileSecret = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY;
-    if (turnstileSecret && turnstileToken && turnstileToken !== 'mock-turnstile-token-dev-passed') {
+    if (turnstileSecret && turnstileToken && !(isLocal && turnstileToken === 'mock-turnstile-token-dev-passed')) {
       try {
         const cfFormData = new FormData();
         cfFormData.append('secret', turnstileSecret);
