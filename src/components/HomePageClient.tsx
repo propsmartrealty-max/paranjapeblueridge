@@ -236,6 +236,7 @@ export default function HomePageClient() {
                   height="900"
                   className="w-full h-96 object-cover rounded-2xl"
                   loading="lazy"
+                  decoding="async"
                 />
                 <div className="p-6 space-y-4">
                   <div className="grid grid-cols-3 gap-4 text-center border-t border-slate-200/80 pt-4">
@@ -317,6 +318,7 @@ export default function HomePageClient() {
                   height="1500"
                   className="w-full h-80 sm:h-96 object-cover rounded-2xl"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
             </div>

@@ -1,6 +1,5 @@
 import { projects, articles } from '../data/master-data';
 import { generatePseoUrls } from '../data/seo-matrix';
-import { blueRidgeClusters } from '../data/cms/clusters';
 import { getAllPosts } from './mdxUtils';
 
 export const CANONICAL_SITE_URL = 'https://paranjapeblueridge.com';
@@ -41,10 +40,6 @@ export function getCanonicalIndexableUrls(siteUrl: string = CANONICAL_SITE_URL):
   };
 
   CORE_STATIC_PATHS.forEach(addPath);
-
-  blueRidgeClusters.forEach(cluster => {
-    addPath(`/blue-ridge/${cluster.slug}`);
-  });
 
   projects.forEach(p => {
     addPath(`/${p.slug}`);
