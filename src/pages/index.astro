@@ -14,18 +14,56 @@ export const prerender = true;
 >
   <HomePageClient client:idle />
 
-  <!-- Homepage-only Speakable SEO context -->
-  <div class="container mx-auto px-6 py-12 border-t border-slate-200 text-xs text-slate-700 space-y-4 [&_a]:text-[#785415] hover:[&_a]:text-[#4a340c] [&_a]:underline">
-    <h2 id="speakable-title" class="text-sm font-bold text-[#070D1A]">Paranjape Blue Ridge Hinjewadi — Premium 2, 3 & 4 BHK Flats in Pune's 138-Acre Township</h2>
-    <p id="speakable-summary" class="leading-relaxed text-slate-600">
-      Welcome to Paranjape Blue Ridge Pune, Pune's celebrated 138-acre integrated township located in Hinjewadi Phase 1 near Rajiv Gandhi Infotech Park. Recognized as the top destination for Paranjape Blue Ridge apartments for sale and rent. Offering premium 2 BHK, 3 BHK, and 4 BHK luxury flats with a walk-to-work lifestyle. Home to Promenade, The Altius, and Ridges 41, it features a private 9-hole golf course, Blue Ridge Public School (ICSE) inside the township, private boat club on Mula river, and direct access to Infosys, Wipro, and TCS campuses.
+  <!-- Homepage-only Speakable & Structured Price/Spec Overview -->
+  <section aria-label="Paranjape Blue Ridge Hinjewadi 2026 Price and Configuration Summary" class="container mx-auto px-6 py-12 border-t border-slate-200 text-xs text-slate-700 space-y-6 [&_a]:text-[#785415] hover:[&_a]:text-[#4a340c] [&_a]:underline">
+    <h2 id="speakable-title" class="text-base sm:text-lg font-serif font-bold text-[#070D1A]">Paranjape Blue Ridge Hinjewadi — 2026 Price, Carpet Area &amp; MahaRERA Summary</h2>
+    <p id="speakable-summary" class="leading-relaxed text-slate-600 max-w-4xl">
+      Paranjape Blue Ridge is a 138-acre integrated township by Paranjape Schemes (Construction) Ltd. in Hinjewadi Phase 1, Pune (411057). Active residential enclaves include Promenade Residences, The Altius, and Ridges 41 alongside a 3M+ sq. ft. IT/ITES SEZ, a 9-hole executive golf course, Blue Ridge Public School (ICSE), and a private riverfront boat club on the Mula River.
     </p>
-    <ul class="space-y-1.5 text-slate-600">
-      <li><a href="/paranjape-blue-ridge-promenade-hinjewadi-pune">Promenade Residences — 3 & 4 BHK River-Facing Flats from ₹1.65 Cr</a></li>
-      <li><a href="/paranjape-blue-ridge-the-altius-hinjewadi-pune">The Altius — 3 & 4 BHK Ultra-Luxury Riverside Residences from ₹1.80 Cr</a></li>
-      <li><a href="/paranjape-blue-ridge-41-hinjewadi-pune">Ridges 41 — 2 & 3 BHK Smart MiVAN Residences from ₹97.60 L</a></li>
-      <li><a href="/hinjewadi-micro-market">Hinjewadi Phase 1 Infrastructure & Metro Line 3 Connectivity Guide</a></li>
-      <li><a href="/nri-investment">NRI Investment Concierge Desk — Tax & Legal Support</a></li>
-    </ul>
-  </div>
+
+    <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead class="bg-slate-50 text-[#070D1A] font-mono uppercase tracking-wider text-[11px] border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-4">Residential Cluster</th>
+            <th class="py-3 px-4">Configurations</th>
+            <th class="py-3 px-4">Carpet Area</th>
+            <th class="py-3 px-4">Starting Price</th>
+            <th class="py-3 px-4">MahaRERA</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-slate-700">
+          <tr>
+            <td class="py-3 px-4 font-bold"><a href="/paranjape-blue-ridge-41-hinjewadi-pune">Ridges 41</a></td>
+            <td class="py-3 px-4">2 &amp; 3 BHK Smart Homes</td>
+            <td class="py-3 px-4">793 – 1,180 Sq. Ft.</td>
+            <td class="py-3 px-4 font-semibold text-[#070D1A]">₹ 97.60 L onwards</td>
+            <td class="py-3 px-4 font-mono">P52100000054</td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-bold"><a href="/paranjape-blue-ridge-promenade-hinjewadi-pune">Promenade Residences</a></td>
+            <td class="py-3 px-4">3 &amp; 4 BHK Riverfront Flats</td>
+            <td class="py-3 px-4">1,316 – 1,718 Sq. Ft.</td>
+            <td class="py-3 px-4 font-semibold text-[#070D1A]">₹ 1.65 Cr onwards</td>
+            <td class="py-3 px-4 font-mono">P52100055581</td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-bold"><a href="/paranjape-blue-ridge-the-altius-hinjewadi-pune">The Altius</a></td>
+            <td class="py-3 px-4">3 &amp; 4 BHK Riverside &amp; Golf</td>
+            <td class="py-3 px-4">1,550 – 2,100 Sq. Ft.</td>
+            <td class="py-3 px-4 font-semibold text-[#070D1A]">₹ 1.80 Cr onwards</td>
+            <td class="py-3 px-4 font-mono">P52100078116</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex flex-wrap gap-x-6 gap-y-2 text-slate-600 pt-1">
+      <a href="/paranjape-blue-ridge-price-list-and-cost-sheet-2026">2026 Price List &amp; Cost Sheet</a>
+      <a href="/paranjape-blue-ridge-floor-plans-and-layouts-pdf">Floor Plans &amp; Layouts</a>
+      <a href="/hinjewadi-micro-market">Hinjewadi Phase 1 &amp; Metro Line 3 Guide</a>
+      <a href="/nri-investment">NRI Investment Desk</a>
+      <a href="/why-paranjape">Paranjape Schemes (PSCL) Heritage</a>
+    </div>
+  </section>
 </Layout>
