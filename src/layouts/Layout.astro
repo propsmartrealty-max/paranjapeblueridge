@@ -6,7 +6,6 @@ import FooterSEO from '../components/FooterSEO';
 import StickyCTA from '../components/StickyCTA';
 import ExitIntentPopup from '../components/ExitIntentPopup';
 import FloatingWhatsApp from '../components/FloatingWhatsApp';
-import ParanjapeEcosystemInjector from '../components/ParanjapeEcosystemInjector';
 import JSONLD from '../components/JSONLD';
 
 interface Props {
@@ -184,7 +183,10 @@ const hasMarathiCounterpart = !noindex && BILINGUAL_PATHS.has(normalizedPathname
     </script>
 
     <!-- Google Fonts (Zero-Render-Blocking with Preconnect & display=swap) -->
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+    </noscript>
 
     <!-- Google Consent Mode v2 Initialization -->
     <script is:inline>
@@ -233,8 +235,9 @@ const hasMarathiCounterpart = !noindex && BILINGUAL_PATHS.has(normalizedPathname
 
     <main id="main-content" class="flex-grow">
       <slot />
-      <ParanjapeEcosystemInjector />
-      <PopularSearches client:visible />
+      {(normalizedPathname === '/' || normalizedPathname === '/mr') && (
+        <PopularSearches client:visible />
+      )}
     </main>
 
     <FooterSEO client:visible />

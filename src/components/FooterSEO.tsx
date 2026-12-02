@@ -1,9 +1,20 @@
 import React from 'react';
-import { getCuratedPseoLinks } from '@/data/seo-matrix';
 import { MapPin, Phone, Mail } from 'lucide-react';
 
+const CORE_FOOTER_LINKS = [
+  { href: '/paranjape-blue-ridge-promenade-hinjewadi-pune', label: 'Promenade Residences (3 & 4 BHK)' },
+  { href: '/paranjape-blue-ridge-the-altius-hinjewadi-pune', label: 'The Altius (3 & 4 BHK Riverside)' },
+  { href: '/paranjape-blue-ridge-41-hinjewadi-pune', label: 'Ridges 41 (2 & 3 BHK Smart Homes)' },
+  { href: '/paranjape-blue-ridge-price-list-and-cost-sheet-2026', label: 'Price List & Cost Sheet 2026' },
+  { href: '/paranjape-blue-ridge-floor-plans-and-layouts-pdf', label: 'Floor Plans & Carpet Area Layouts' },
+  { href: '/blue-ridge/ongoing-projects', label: 'Ongoing Projects & Clusters' },
+  { href: '/construction-updates', label: 'Construction & RERA Updates' },
+  { href: '/hinjewadi-micro-market', label: 'Hinjewadi Phase 1 Micro-Market' },
+  { href: '/nri-investment', label: 'NRI Investment Desk' },
+  { href: '/why-paranjape', label: 'About Paranjape Schemes (PSCL)' },
+];
+
 export default function FooterSEO() {
-  const displayedLinks = getCuratedPseoLinks(100);
 
   return (
     <footer className="bg-white border-t-2 border-slate-200 pt-12 pb-8 px-4 relative overflow-hidden">
@@ -69,22 +80,23 @@ export default function FooterSEO() {
             ></iframe>
           </div>
 
-          {/* Column 3: Keyword Matrix Anchor Links */}
+          {/* Column 3: Core Residences & Buyer Guides */}
           <div className="lg:col-span-1 flex flex-col">
             <h3 className="text-[#070D1A] text-xs uppercase tracking-widest mb-4 font-bold border-b border-slate-200 pb-2 font-mono">
-              Paranjape Schemes & Blue Ridge Keywords
+              Residences &amp; Buyer Guides
             </h3>
-            <div className="flex flex-wrap gap-x-2 gap-y-1.5 max-h-56 overflow-y-auto pr-2 custom-scrollbar">
-              {displayedLinks.map((url) => (
-                <a
-                  key={url.slug}
-                  href={`/${url.slug}`}
-                  className="text-slate-600 hover:text-[#785415] transition-colors text-[10px] uppercase tracking-wider font-semibold no-underline py-1 px-1.5 rounded inline-block"
-                >
-                  {url.title}
-                </a>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 list-none p-0 m-0">
+              {CORE_FOOTER_LINKS.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    className="text-slate-700 hover:text-[#785415] transition-colors text-xs font-semibold no-underline py-1 inline-block"
+                  >
+                    {item.label}
+                  </a>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
         </div>
