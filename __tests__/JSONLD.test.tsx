@@ -12,7 +12,7 @@ describe('JSONLD component', () => {
     expect(jsonString).toContain('paymentAccepted');
   });
 
-  it('includes AggregateRating schema with ratingValue 4.9 for SERP rich snippet review stars', () => {
+  it('excludes self-serving AggregateRating and Review schemas to comply with Google Review Snippet Policy', () => {
     const { container } = render(React.createElement(JSONLD, { pathname: '/' }));
     const script = container.querySelector('script[type="application/ld+json"]');
     expect(script).toBeTruthy();
@@ -21,10 +21,9 @@ describe('JSONLD component', () => {
       Array.isArray(item['@type']) && item['@type'].includes('ApartmentComplex')
     );
     expect(businessNode).toBeDefined();
-    expect(businessNode.aggregateRating).toBeDefined();
-    expect(businessNode.aggregateRating['@type']).toBe('AggregateRating');
-    expect(businessNode.aggregateRating.ratingValue).toBe('4.9');
-    expect(businessNode.aggregateRating.reviewCount).toBe('384');
+    expect(businessNode.aggregateRating).toBeUndefined();
+    expect(businessNode.review).toBeUndefined();
+    expect(json['@graph'].some((item: any) => item['@type'] === 'Event')).toBe(false);
   });
 
   it('resolves Marathi language and project schemas on /mr and /mr-* routes with canonical home breadcrumb', () => {

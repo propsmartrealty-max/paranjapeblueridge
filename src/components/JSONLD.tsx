@@ -637,44 +637,7 @@ export default function JSONLD({ pathname = '/', projectData: projectDataProp, p
       { "@type": "LocationFeatureSpecification", "name": "Pune Metro Line 3 Connectivity (800m)", "value": true },
       { "@type": "LocationFeatureSpecification", "name": "MahaRERA Certified", "value": true }
     ],
-    "sameAs": trustBridges,
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.9",
-      "reviewCount": "384",
-      "bestRating": "5",
-      "worstRating": "1"
-    },
-    "review": [
-      {
-        "@type": "Review",
-        "author": {
-          "@type": "Person",
-          "name": "Amit Deshmukh"
-        },
-        "datePublished": "2025-11-14",
-        "reviewRating": {
-          "@type": "Rating",
-          "ratingValue": "5",
-          "bestRating": "5"
-        },
-        "reviewBody": "Living in Blue Ridge Hinjewadi for over 3 years. The integrated township amenities including the golf course and river promenade make it the best gated community in West Pune."
-      },
-      {
-        "@type": "Review",
-        "author": {
-          "@type": "Person",
-          "name": "Priyanka Sharma"
-        },
-        "datePublished": "2026-01-20",
-        "reviewRating": {
-          "@type": "Rating",
-          "ratingValue": "5",
-          "bestRating": "5"
-        },
-        "reviewBody": "Walk-to-work to Infosys Phase 1 in literally 5 minutes. The ICSE Blue Ridge Public school inside the campus solved our child schooling needs seamlessly."
-      }
-    ]
+    "sameAs": trustBridges
   };
 
 
@@ -898,36 +861,37 @@ export default function JSONLD({ pathname = '/', projectData: projectDataProp, p
   const graph: any[] = [
     organizationSchema,
     realEstateAgentSchema,
-    videoSchema,
     webSiteSchema,
     webPageSchema,
     breadcrumbSchema,
-    announcementSchema,
-    siteNavigationSchema,
-    placeSchema,
-    howToSchema,
-    // --- ImageObject for township photos (helps Google index images + image pack) ---
-    {
-      "@type": "ImageObject",
-      "@id": `${SITE_URL}/#primary-image`,
-      "url": `${SITE_URL}/assets/images/township-night.png`,
-      "contentUrl": `${SITE_URL}/assets/images/township-night.png`,
-      "name": "Paranjape Blue Ridge Hinjewadi — 138-Acre Integrated Township Night View",
-      "description": "Aerial view of Paranjape Blue Ridge, Hinjewadi Phase 1, Pune — Pune's premier 138-acre integrated township with 5,000+ luxury residences.",
-      "width": 1200,
-      "height": 630,
-      "inLanguage": "en-IN"
-    },
-    {
-      "@type": "ImageObject",
-      "url": `${SITE_URL}/assets/images/real-township-day.jpg`,
-      "contentUrl": `${SITE_URL}/assets/images/real-township-day.jpg`,
-      "name": "Paranjape Blue Ridge Hinjewadi Township Daytime View",
-      "description": "Daytime aerial photograph of Blue Ridge township, Hinjewadi, showing the 9-hole golf course, private boat club on Mula river, and luxury residential towers.",
-      "width": 1920,
-      "height": 1080,
-      "inLanguage": "en-IN"
-    },
+    ...(pathname === '/' || pathname === '/mr'
+      ? [
+          videoSchema,
+          siteNavigationSchema,
+          placeSchema,
+          {
+            "@type": "ImageObject",
+            "@id": `${SITE_URL}/#primary-image`,
+            "url": `${SITE_URL}/assets/images/township-night.png`,
+            "contentUrl": `${SITE_URL}/assets/images/township-night.png`,
+            "name": "Paranjape Blue Ridge Hinjewadi — 138-Acre Integrated Township Night View",
+            "description": "Aerial view of Paranjape Blue Ridge, Hinjewadi Phase 1, Pune — Pune's premier 138-acre integrated township with 5,000+ luxury residences.",
+            "width": 1200,
+            "height": 630,
+            "inLanguage": "en-IN"
+          },
+          {
+            "@type": "ImageObject",
+            "url": `${SITE_URL}/assets/images/real-township-day.jpg`,
+            "contentUrl": `${SITE_URL}/assets/images/real-township-day.jpg`,
+            "name": "Paranjape Blue Ridge Hinjewadi Township Daytime View",
+            "description": "Daytime aerial photograph of Blue Ridge township, Hinjewadi, showing the 9-hole golf course, private boat club on Mula river, and luxury residential towers.",
+            "width": 1920,
+            "height": 1080,
+            "inLanguage": "en-IN"
+          }
+        ]
+      : [])
   ];
 
   // --- Per-Property Apartment, RealEstateListing & Product Schemas ---
