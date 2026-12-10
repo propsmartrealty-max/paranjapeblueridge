@@ -41,6 +41,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const isGoogleCrawler = 
     userAgent.includes('Googlebot') ||
     userAgent.includes('Google-InspectionTool') ||
+    userAgent.includes('GoogleOther') ||
     userAgent.includes('Google-Site-Verification') ||
     userAgent.includes('Storebot-Google') ||
     userAgent.includes('Google-Extended') ||

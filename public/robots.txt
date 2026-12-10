@@ -22,6 +22,18 @@ Disallow: /draft/
 Disallow: /sovereign-vault
 Disallow: /sovereign-vault/
 
+User-agent: Google-InspectionTool
+Allow: /
+
+User-agent: GoogleOther
+Allow: /
+
+User-agent: Storebot-Google
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
 User-agent: Googlebot-Image
 Allow: /assets/
 Allow: /*.png$

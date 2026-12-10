@@ -134,6 +134,15 @@ const EDGE_REDIRECTS = {
 
 const VERIFIED_SEARCH_BOTS = [
   'googlebot',
+  'google-inspectiontool',
+  'googleother',
+  'google-extended',
+  'google-site-verification',
+  'storebot-google',
+  'adsbot-google',
+  'mediapartners-google',
+  'apis-google',
+  'feedfetcher-google',
   'bingbot',
   'duckduckbot',
   'yandexbot',
