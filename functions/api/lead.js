@@ -194,7 +194,7 @@ export async function onRequestPost(context) {
     return new Response(
       JSON.stringify({
         success: true,
-        message: 'Your inquiry has been secured at the Cloudflare Edge and forwarded to propsmartrealty@gmail.com.',
+        message: 'Your inquiry has been secured at the Cloudflare Edge and forwarded to our advisory desk.',
         leadId,
         timestamp,
       }),

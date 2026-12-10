@@ -38,17 +38,12 @@ describe('Enquiry Form & Lead Dispatch Pipeline', () => {
     expect(content).toContain('formsubmit.co/ajax');
   });
 
-  it('verifies EnquiryModal.tsx has direct fallback to propsmartrealty@gmail.com', () => {
-    const filePath = path.join(rootDir, 'src/components/EnquiryModal.tsx');
-    expect(fs.existsSync(filePath)).toBe(true);
-    const content = fs.readFileSync(filePath, 'utf8');
-    expect(content).toContain('https://formsubmit.co/ajax/propsmartrealty@gmail.com');
-  });
-
-  it('verifies SiteVisitBooking.tsx has direct fallback to propsmartrealty@gmail.com', () => {
-    const filePath = path.join(rootDir, 'src/components/SiteVisitBooking.tsx');
-    expect(fs.existsSync(filePath)).toBe(true);
-    const content = fs.readFileSync(filePath, 'utf8');
-    expect(content).toContain('https://formsubmit.co/ajax/propsmartrealty@gmail.com');
+  it('verifies EnquiryModal.tsx and SiteVisitBooking.tsx do not expose propsmartrealty@gmail.com in client code', () => {
+    for (const rel of ['src/components/EnquiryModal.tsx', 'src/components/SiteVisitBooking.tsx', 'src/components/FooterSEO.tsx']) {
+      const filePath = path.join(rootDir, rel);
+      expect(fs.existsSync(filePath)).toBe(true);
+      const content = fs.readFileSync(filePath, 'utf8');
+      expect(content.toLowerCase()).not.toContain('propsmart');
+    }
   });
 });

@@ -56,7 +56,7 @@ function createPdf() {
     '(-----------------------------------------------------------------------------------) Tj',
     '/F1 10 Tf',
     '0 -18 Td',
-    '(OFFICIAL ADVISORY & SITE VISITS: Propsmart Realty Authorized Partner) Tj',
+    '(OFFICIAL ADVISORY & SITE VISITS: Authorized Channel Partner Desk) Tj',
     '0 -14 Td',
     '(Phone: +91-20-67210000 | WhatsApp: +91-7744009295 | Website: https://paranjapeblueridge.com) Tj',
     'ET'

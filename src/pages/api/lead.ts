@@ -250,7 +250,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return new Response(
       JSON.stringify({
         success: true,
-        message: 'Lead received successfully and forwarded to propsmartrealty@gmail.com.',
+        message: 'Lead received successfully and forwarded to our advisory desk.',
         leadId,
       }),
       {

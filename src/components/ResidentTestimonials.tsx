@@ -28,7 +28,7 @@ const testimonials = [
     cluster: 'Ridges 41 Tower',
     tenure: 'Investor since 2021',
     rating: 5,
-    quote: 'As NRI buyers, remote transparency was critical. Propsmart Realty managed our entire registration via Power of Attorney smoothly. Rental yields at Blue Ridge are 4.8%, consistently outperforming Baner and Wakad.',
+    quote: 'As NRI buyers, remote transparency was critical. The dedicated NRI Advisory Desk managed our entire registration via Power of Attorney smoothly. Rental yields at Blue Ridge are 4.8%, consistently outperforming Baner and Wakad.',
     tag: 'NRI Property Owner'
   },
   {

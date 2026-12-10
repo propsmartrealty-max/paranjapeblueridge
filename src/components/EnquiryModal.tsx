@@ -140,7 +140,7 @@ export default function EnquiryModal({ isOpen, onClose, initialInterest }: Enqui
 
     // ── DPDP Act 2023 Compliant Direct Edge API Dispatch ──
 
-    // ── Channel 1: Server-Side API (Email dispatch to propsmartrealty@gmail.com) ──
+    // ── Channel 1: Server-Side API (Private backend email dispatch) ──
     try {
       const response = await fetch(LEAD_API, {
         method: 'POST',
@@ -169,31 +169,15 @@ export default function EnquiryModal({ isOpen, onClose, initialInterest }: Enqui
         });
       }
     } catch (err) {
-      console.warn("Edge API unavailable, triggering direct FormSubmit dispatch to propsmartrealty@gmail.com:", err);
+      console.warn("Primary lead endpoint unavailable, retrying via /api/enquiry:", err);
       try {
-        await fetch('https://formsubmit.co/ajax/propsmartrealty@gmail.com', {
+        await fetch('/api/enquiry', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            _subject: `💎 [Paranjape Blue Ridge] New Lead: ${leadPayload.name} (${leadPayload.bhk})`,
-            _template: 'table',
-            _captcha: 'false',
-            Project: 'Paranjape Blue Ridge, Hinjewadi Phase 1, Pune',
-            Buyer_Name: leadPayload.name,
-            Phone_Number: leadPayload.phone,
-            Email_Address: leadPayload.email || 'Not Provided',
-            Configuration: leadPayload.bhk,
-            Budget: leadPayload.budget,
-            Intent: leadPayload.intent,
-            Preferred_Date: leadPayload.visitDate,
-            Preferred_Slot: leadPayload.visitTime,
-            Source: leadPayload.source,
-            Message: leadPayload.message,
-            Submitted_At: leadPayload.timestamp,
-          }),
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(leadPayload),
         });
       } catch (fallbackErr) {
-        console.error("Direct fallback dispatch error:", fallbackErr);
+        console.error("Fallback enquiry dispatch error:", fallbackErr);
       }
     }
 

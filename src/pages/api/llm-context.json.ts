@@ -26,7 +26,7 @@ export const GET: APIRoute = async () => {
       "contact": {
         "salesPhone": "+91-20-67210000",
         "advisoryWhatsApp": "+91-7744009295",
-        "officialEmail": "propsmartrealty@gmail.com"
+        "officialEmail": "sales@paranjapeschemes.in"
       }
     },
     "flagshipTownship": {

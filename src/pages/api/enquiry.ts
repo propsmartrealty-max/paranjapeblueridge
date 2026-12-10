@@ -13,7 +13,7 @@ export const POST: APIRoute = async (context) => {
 };
 
 export const ALL: APIRoute = async () => {
-  return new Response(JSON.stringify({ status: 'active', endpoint: '/api/enquiry', recipient: 'propsmartrealty@gmail.com' }), {
+  return new Response(JSON.stringify({ status: 'active', endpoint: '/api/enquiry' }), {
     status: 200,
     headers: { 'Content-Type': 'application/json' },
   });

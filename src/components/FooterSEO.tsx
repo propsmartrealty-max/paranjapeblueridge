@@ -132,7 +132,7 @@ export default function FooterSEO() {
         {/* MahaRERA Statutory Compliance & Legal Links */}
         <div className="pt-4 mt-4 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center text-[10px] text-slate-600 gap-3">
           <p className="text-center sm:text-left max-w-2xl leading-relaxed">
-            <strong>MahaRERA Registration Details:</strong> Promenade Residences: <strong>P52100055581</strong> | The Altius: <strong>P52100078116</strong> | Ridges 41: <strong>P52100000054</strong>. Project details available at <a href="https://maharera.maharerait.gov.in" target="_blank" rel="noopener noreferrer" className="text-[#785415] underline">maharera.maharerait.gov.in</a>. Managed by authorized channel partner Propsmart Realty. Conceptual images for illustration only.
+            <strong>MahaRERA Registration Details:</strong> Promenade Residences: <strong>P52100055581</strong> | The Altius: <strong>P52100078116</strong> | Ridges 41: <strong>P52100000054</strong>. Project details available at <a href="https://maharera.maharerait.gov.in" target="_blank" rel="noopener noreferrer" className="text-[#785415] underline">maharera.maharerait.gov.in</a>. Managed by Authorized Channel Partner. Conceptual images for illustration only.
           </p>
           <div className="flex gap-2 shrink-0 font-mono text-[10px] uppercase tracking-wider">
             <a href="/privacy-policy" className="text-slate-600 hover:text-[#785415] transition-colors no-underline py-2.5 px-2 min-h-[44px] inline-flex items-center">Privacy Policy</a>

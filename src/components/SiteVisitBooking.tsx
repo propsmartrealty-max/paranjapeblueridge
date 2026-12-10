@@ -77,14 +77,11 @@ export default function SiteVisitBooking() {
           body: JSON.stringify(payload),
         });
       } catch (err) {
-        console.warn('API error, falling back to FormSubmit:', err);
-        await fetch('https://formsubmit.co/ajax/propsmartrealty@gmail.com', {
+        console.warn('Primary lead endpoint unavailable, retrying via /api/enquiry:', err);
+        await fetch('/api/enquiry', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            _subject: `🚗 [Paranjape Blue Ridge] VIP Site Visit: ${formData.name}`,
-            ...payload
-          })
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
         });
       }
 
