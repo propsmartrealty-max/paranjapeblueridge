@@ -14,21 +14,57 @@ interface EnquiryPayload {
   source?: string;
   unitInterest?: string;
   message?: string;
+  bot_field?: string;
+}
+
+function sanitize(str: unknown, maxLen: number = 200): string {
+  if (typeof str !== 'string') return '';
+  return str.replace(/<[^>]*>?/gm, '').trim().slice(0, maxLen);
 }
 
 export const onRequestPost: PagesFunction<Env> = async (context) => {
+  const origin = context.request.headers.get('origin') || '';
+  const isLocal = origin.includes('localhost') || origin.includes('127.0.0.1');
+  const isStaging = origin.endsWith('.pages.dev') || origin.endsWith('.workers.dev') || origin.includes('preview');
+  const isProd = origin === 'https://paranjapeblueridge.com' || origin === 'https://www.paranjapeblueridge.com';
+
+  if (origin && !isProd && !isStaging && !isLocal) {
+    return new Response(JSON.stringify({ success: false, error: 'Forbidden: Invalid Origin' }), {
+      status: 403,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
   const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': isProd || isStaging || isLocal ? origin : 'https://paranjapeblueridge.com',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
-    'Content-Type': 'application/json'
+    'Content-Type': 'application/json',
   };
 
   try {
-    const payload = (await context.request.json()) as EnquiryPayload;
+    const rawText = await context.request.text();
+    if (rawText.length > 10000) {
+      return new Response(JSON.stringify({ success: false, error: 'Payload Too Large' }), {
+        status: 413,
+        headers: corsHeaders,
+      });
+    }
+
+    const payload = JSON.parse(rawText) as EnquiryPayload;
+
+    if (payload.bot_field) {
+      return new Response(JSON.stringify({ success: true, message: 'Received' }), {
+        status: 200,
+        headers: corsHeaders,
+      });
+    }
+
+    const cleanName = sanitize(payload.name, 100);
+    const cleanPhoneRaw = sanitize(payload.phone, 25);
 
     // Input validation
-    if (!payload.name || !payload.phone) {
+    if (!cleanName || !cleanPhoneRaw) {
       return new Response(
         JSON.stringify({
           success: false,
@@ -38,7 +74,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       );
     }
 
-    const cleanedPhone = payload.phone.replace(/[^\d+]/g, '');
+    const cleanedPhone = cleanPhoneRaw.replace(/[^\d+]/g, '');
     if (cleanedPhone.length < 10) {
       return new Response(
         JSON.stringify({
@@ -51,11 +87,11 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
 
     const leadRecord = {
       timestamp: new Date().toISOString(),
-      name: payload.name.trim(),
+      name: cleanName,
       phone: cleanedPhone,
-      email: payload.email ? payload.email.trim() : 'Not provided',
-      interest: payload.unitInterest || payload.configuration || 'Paranjape Blue Ridge Master Township Inquiry',
-      sourceUrl: payload.source || 'https://paranjapeblueridge.com',
+      email: sanitize(payload.email, 100) || 'Not provided',
+      interest: sanitize(payload.unitInterest || payload.configuration, 100) || 'Paranjape Blue Ridge Master Township Inquiry',
+      sourceUrl: sanitize(payload.source, 200) || 'https://paranjapeblueridge.com',
       clientIp: context.request.headers.get('cf-connecting-ip') || 'Unknown',
       country: context.request.headers.get('cf-ipcountry') || 'IN',
       status: 'RECEIVED'
