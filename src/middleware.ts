@@ -51,7 +51,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
     userAgent.includes('Feedfetcher-Google');
 
   const isBingCrawler = userAgent.includes('bingbot') || userAgent.includes('BingPreview');
-  const isSearchEngine = isGoogleCrawler || isBingCrawler || userAgent.includes('DuckDuckBot') || userAgent.includes('YandexBot');
+  const isAiFetcher =
+    userAgent.includes('GPTBot') ||
+    userAgent.includes('ChatGPT-User') ||
+    userAgent.includes('OAI-SearchBot') ||
+    userAgent.includes('PerplexityBot') ||
+    userAgent.includes('Perplexity-User') ||
+    userAgent.includes('ClaudeBot') ||
+    userAgent.includes('MistralAI-User') ||
+    userAgent.includes('Applebot');
+  const isSearchEngine = isGoogleCrawler || isBingCrawler || isAiFetcher || userAgent.includes('DuckDuckBot') || userAgent.includes('YandexBot');
 
   // ── 1. Exploit Probe & Scanner Defense (Bypassed for verified search crawlers) ─
   if (!isSearchEngine) {
